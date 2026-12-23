@@ -20,7 +20,7 @@ Reads can be repeated freely. Orders cannot: a repeated order spends your balanc
 | Timeout, cut connection or 5xx on an order | No retry, `OutcomeUnknownError` with the `idempotency_key` |
 | Same failure on a read | Retries with backoff, then `TransportError` |
 | An order answered with something that is not JSON | `OutcomeUnknownError` |
-| 429 | Waits for `Retry-After` or `X-RateLimit-Reset` (at most `backoff_cap`) and retries; the request was not processed |
+| 429 | Waits for `Retry-After` or `X-RateLimit-Reset` and retries; the request was not processed. A `Retry-After` longer than `backoff_cap` raises with `retry_after` |
 | `resend_keyed_orders=True` | An order with an Idempotency-Key is resent once with the same key |
 | Telegram purchase | Takes no key on the API side, so it is never resent |
 | Reused key that returns another item | `KeyCollisionError`, never counted as success |

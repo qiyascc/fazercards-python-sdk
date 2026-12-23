@@ -51,7 +51,7 @@ order = fc.steam.order("steam_login", Decimal("19.50"), SteamCurrency.USD, idemp
 | `currency` | `USD` | `USD`, `RUB`, `UAH` or `KZT`, as `SteamCurrency` or text in any case |
 | `idempotency_key` | random | Your order number |
 
-The amount can be a `Decimal`, an `int`, a `float` or text, and must be positive with at most two decimal places. It is always sent with two decimals, so `19.5` goes out as `19.50`. `1.005`, `0`, `-5`, `True` or `"abc"` raise `InvalidRequestError` before sending. See [Money](money.md).
+The amount can be a `Decimal`, an `int`, a `float` or text, and must be positive. USD takes at most two decimal places; RUB, UAH and KZT take up to four. At least two are always sent, so `19.5` goes out as `19.50`. `1.005` in USD, `0`, `-5`, `True` or `"abc"` raise `InvalidRequestError` before sending. See [Money](money.md).
 
 ## Safety
 

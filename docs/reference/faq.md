@@ -28,7 +28,7 @@ FazerCards sometimes attaches the codes a moment after completing the order. The
 
 ## `InvalidRequestError: … has more than two decimal places`
 
-Steam amounts take at most two decimals. Round with `Decimal.quantize` before ordering. See [Money](../guides/money.md).
+Steam amounts in USD take at most two decimals, and four in RUB, UAH and KZT. Round with `Decimal.quantize` before ordering. See [Money](../guides/money.md).
 
 ## `username must be a Telegram username of 4 to 32 letters, digits or _`
 

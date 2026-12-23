@@ -9,6 +9,7 @@ from .messages import text
 Amount = Union[Decimal, int, float, str]
 
 CENT = Decimal("0.01")
+FINE = Decimal("0.0001")
 
 
 def parse(value: Any) -> Optional[Decimal]:
@@ -21,7 +22,7 @@ def parse(value: Any) -> Optional[Decimal]:
     return result if result.is_finite() else None
 
 
-def amount(value: Amount, field: str = "amount") -> Decimal:
+def amount(value: Amount, field: str = "amount", step: Decimal = CENT) -> Decimal:
     if isinstance(value, bool) or not isinstance(value, (Decimal, int, float, str)):
         raise InvalidRequestError(text("value.amount_type", field=field, value=value))
     try:
@@ -32,10 +33,11 @@ def amount(value: Amount, field: str = "amount") -> Decimal:
         raise InvalidRequestError(text("value.amount_finite", field=field, value=value))
     if result <= 0:
         raise InvalidRequestError(text("value.amount_positive", field=field, value=value))
-    if result != result.quantize(CENT):
-        raise InvalidRequestError(text("value.amount_scale", field=field, value=value))
+    if result != result.quantize(step):
+        places = -int(step.as_tuple().exponent)
+        raise InvalidRequestError(text("value.amount_scale", field=field, value=value, places=places))
     return result
 
 
 def wire(value: Decimal) -> str:
-    return format(value.quantize(CENT), "f")
+    return format(value.quantize(CENT if value == value.quantize(CENT) else FINE), "f")

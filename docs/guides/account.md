@@ -31,6 +31,15 @@ print(me.login, me.email, me.plan, me.plan_expires_at, me.total_orders, me.total
 | `total_orders` | Orders placed |
 | `created_at`, `last_active_at` | Timestamps |
 
+## Transactions
+
+```python
+page = fc.account.transactions(page=1, limit=50)
+for row in page.items:
+    print(row.id, row.type, row.amount, row.balance_after, row.note)
+fc.account.transaction("tx123")
+```
+
 ## Webhook settings
 
 `fc.account.webhook()` and `fc.account.set_webhook(url)`; see [Webhooks](webhooks.md#set-the-address).
@@ -45,4 +54,4 @@ if fc.rate_limit:
     print(fc.rate_limit.limit, fc.rate_limit.remaining, fc.rate_limit.reset)
 ```
 
-`fc.rate_limit` is a {py:class}`~fazercards_sdk.RateLimit` with `limit`, `remaining` and `reset`, or `None` before the first answer that carried the headers. A 429 is handled for you: the client waits for `Retry-After` (or the reset time) and tries again.
+`fc.rate_limit` is a {py:class}`~fazercards_sdk.RateLimit` with `limit`, `remaining` and `reset`, or `None` before the first answer that carried the headers. A 429 is handled for you: the client waits for `Retry-After` (or the reset time) and tries again. When `Retry-After` is longer than `backoff_cap`, it raises `RateLimitError` with `retry_after` instead.

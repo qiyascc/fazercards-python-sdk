@@ -1,6 +1,6 @@
 # FazerCards Python SDK
 
-A typed Python client for the FazerCards reseller API: game top-ups, gift cards, Telegram Stars and Premium, Steam wallet top-ups, orders and signed webhooks. There is a sync client, `FazerCards`, and an async one, `AsyncFazerCards`, with the same methods. Every order carries an idempotency key and the retry rules are built so an order is never placed twice.
+A typed Python client for the FazerCards reseller API: game top-ups, gift cards, game keys, Telegram Stars and Premium, Steam wallet and gifts, manual services, orders and signed webhooks. There is a sync client, `FazerCards`, and an async one, `AsyncFazerCards`, with the same methods. Every order except Telegram carries an idempotency key and the retry rules are built so an order is never placed twice.
 
 ```python
 from fazercards_sdk import FazerCards
@@ -77,7 +77,7 @@ Every class, method and field.
 
 ## What the SDK takes care of
 
-- **No double purchases.** Every top-up, gift card and Steam order sends an `Idempotency-Key`. Pass your own order number and a double click or a crash cannot buy twice. Orders are never resent after an ambiguous failure, unless you ask for exactly one resend with the same key.
+- **No double purchases.** Every order except Telegram sends an `Idempotency-Key`. Pass your own order number and a double click or a crash cannot buy twice. Orders are never resent after an ambiguous failure, unless you ask for exactly one resend with the same key.
 - **Collisions are caught.** A reused key that returns an order for another item raises `KeyCollisionError`, never a false success.
 - **Late gift card codes.** FazerCards can mark a gift card order completed before the codes are attached. The client reads the order again and flags it when the codes are still missing.
 - **Money is exact.** Prices and totals are `Decimal` end to end, and amounts with more than two decimals are refused.
@@ -104,10 +104,15 @@ guides/topups
 guides/giftcards
 guides/telegram
 guides/steam
+guides/steam-gifts
+guides/gamekeys
+guides/manual-services
 guides/orders
 guides/idempotency
 guides/webhooks
 guides/account
+guides/billing
+guides/funpay
 guides/money
 guides/async
 guides/errors
