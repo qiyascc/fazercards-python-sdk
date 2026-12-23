@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "fazercards-python-sdk"
 dynamic = ["version"]
-description = "Typed Python client for the FazerCards reseller API: game top-ups, gift cards, Telegram Stars and Premium, Steam wallet. Sync and async."
+description = "Typed Python client for the FazerCards reseller API: game top-ups, gift cards, game keys, Telegram Stars and Premium, Steam wallet and gifts. Sync and async."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

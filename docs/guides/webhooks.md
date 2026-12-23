@@ -9,7 +9,18 @@ hook = fc.account.set_webhook("https://shop.example/webhook/fazercards")
 print(hook.url, hook.enabled)
 ```
 
-The address must be https. `fc.account.webhook()` reads the current setting:
+The address must be https. The first `set_webhook` makes the signing secret. It is in `hook.secret`, left out of `repr()`; store it as `FAZERCARDS_WEBHOOK_SECRET`. Pass `enabled=False` to pause deliveries.
+
+```python
+fc.account.test_webhook().ok
+fc.account.webhook_deliveries()
+fc.account.regenerate_webhook_secret()
+fc.account.delete_webhook()
+```
+
+Rotating the secret stops the old one at once.
+
+`fc.account.webhook()` reads the current setting:
 
 | `Webhook` field | Meaning |
 | --- | --- |
@@ -61,7 +72,10 @@ Use the raw bytes of the request body, exactly as received. A body parsed to JSO
 | `status` | Its new `OrderStatus` |
 | `order` | The full `Order`, when the body carried one |
 | `merchant_txn_id` | A merchant transaction id, when present |
-| `event` | The event name, when present |
+| `event` | The event name, when present; compare with `WebhookEventType` |
+| `event_id` | The id of the event |
+| `sent_at` | When it was sent |
+| `is_test` | `True` for a test delivery |
 | `raw` | The whole body |
 | `needs_lookup` | `True` when the body has an order id but not a full order or a known status |
 
@@ -104,7 +118,7 @@ This is [examples/fastapi_webhook.py](https://github.com/qiyascc/fazercards-pyth
 
 ## Handle each event once
 
-FazerCards may deliver the same event more than once, for example after your server answered slowly. Make the handler idempotent: store which orders you have delivered and do nothing for an order that is already done.
+FazerCards may deliver the same event more than once, for example after your server answered slowly. Make the handler idempotent: store the `event_id`, or store which orders you have delivered and do nothing for an order that is already done.
 
 ## Without the client
 

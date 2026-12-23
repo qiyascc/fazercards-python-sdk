@@ -69,3 +69,15 @@ The returned order carries the key it was sent with, in `order.idempotency_key`.
 
 - The order is sent once. A timeout, a cut connection or a 5xx raises `OutcomeUnknownError`, which carries `idempotency_key`. Look the order up before trying again, or send it again with the **same** key.
 - If FazerCards answers a reused key with an order for another category, offer or player, `KeyCollisionError` is raised instead of returning that order as yours.
+
+## Find the ID check for a category
+
+Orders use regional categories such as `free_fire_cis`, while the ID check knows only the game, `free_fire`:
+
+```python
+game = fc.topups.validation_game("free_fire_cis")
+if game:
+    check = fc.topups.validate(game.category_id, "123456789")
+```
+
+The result is `None` when the game has no ID check. Pass `games=fc.topups.validation_games()` to reuse a list you already have. A 422 raises `UnprocessableError`: the ID could not be confirmed.

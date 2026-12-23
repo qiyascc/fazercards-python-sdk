@@ -38,7 +38,9 @@ Shortcuts:
 | `delivered` | The status is `completed`, `delivered` or `success` |
 | `failed` | The status is `failed`, `refund`, `refunded`, `cancelled`, `canceled` or `error` |
 | `in_flight` | The status is `created`, `pending` or `processing` |
-| `awaiting_codes` | A gift card order is delivered but has no codes yet |
+| `awaiting_codes` | A gift card or game key order is delivered but has no codes yet |
+| `listed` | The order came from a list, which leaves the codes out |
+| `recipient` | The player ID, Steam login or Telegram username |
 
 ## Statuses
 
@@ -71,6 +73,8 @@ print(page.total, page.has_more)
 ```python
 last_200 = fc.orders.recent(200)
 ```
+
+A list never carries codes. Read the order with `fc.orders.get(order.id)` to get them.
 
 ## Wait for an order
 

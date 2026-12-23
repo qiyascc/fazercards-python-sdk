@@ -39,11 +39,18 @@ class OutcomeUnknownError(TransportError):
 
 
 class APIError(FazerCardsError):
-    def __init__(self, message: str, *, status_code: int, body: Any = None, path: str = "") -> None:
+    def __init__(self, message: str, *, status_code: int, body: Any = None, path: str = "",
+                 retry_after: Optional[float] = None) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.body = body
         self.path = path
+        self.retry_after = retry_after
+
+    @property
+    def code(self) -> Optional[str]:
+        value = self.body.get("code") if isinstance(self.body, dict) else None
+        return str(value) if value else None
 
     def __str__(self) -> str:
         return f"[{self.status_code}] {self.message}"
@@ -65,10 +72,12 @@ class ConflictError(APIError):
     pass
 
 
+class UnprocessableError(BadRequestError):
+    pass
+
+
 class RateLimitError(APIError):
-    def __init__(self, message: str, *, retry_after: Optional[float] = None, **kwargs: Any) -> None:
-        super().__init__(message, **kwargs)
-        self.retry_after = retry_after
+    pass
 
 
 class ServerError(APIError):
@@ -95,6 +104,8 @@ def for_status(status: int) -> type[APIError]:
         return NotFoundError
     if status == 409:
         return ConflictError
+    if status == 422:
+        return UnprocessableError
     if status == 429:
         return RateLimitError
     if status >= 500:

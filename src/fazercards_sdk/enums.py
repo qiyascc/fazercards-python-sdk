@@ -69,6 +69,10 @@ class OrderKind(_Text):
     TELEGRAM_STARS = "telegram_stars"
     TELEGRAM_PREMIUM = "telegram_premium"
     STEAM_TOPUP = "steam_topup"
+    GAME_KEY = "game_key"
+    STEAM_GIFT = "steam_gift"
+    MANUAL_TRANSFER = "manual_transfer"
+    MANUAL_REPLENISHMENT = "manual_replenishment"
     UNKNOWN = "unknown"
 
     @classmethod
@@ -85,6 +89,20 @@ class SteamCurrency(_Text):
     RUB = "RUB"
     UAH = "UAH"
     KZT = "KZT"
+
+
+class Plan(_Text):
+    BRONZE = "bronze"
+    SILVER = "silver"
+    GOLD = "gold"
+
+
+class WebhookEventType(_Text):
+    ORDER_CREATED = "order.created"
+    ORDER_STATUS_CHANGED = "order.status_changed"
+    CHAT_MESSAGE = "manual_service.chat.message"
+    CHAT_WAITING_REPLY = "manual_service.chat.waiting_reply"
+    TEST = "webhook.test"
 
 
 PREMIUM_MONTHS = (3, 6, 12)

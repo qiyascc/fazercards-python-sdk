@@ -20,6 +20,7 @@ FazerCardsError
     ├── NotFoundError         404
     ├── ConflictError         409
     ├── RateLimitError        429 after the retries
+    ├── UnprocessableError    422, a BadRequestError
     └── ServerError           5xx after the retries
 ```
 

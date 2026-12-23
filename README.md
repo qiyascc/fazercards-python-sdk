@@ -9,7 +9,7 @@
 [![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/qiyascc/fazercards-python-sdk/blob/main/LICENSE)
 
-Typed Python client for the FazerCards reseller API. Game top-ups, gift cards, Telegram Stars and Premium, Steam wallet, orders and signed webhooks. Sync and async, with retry rules built so an order is never placed twice.
+Typed Python client for the FazerCards reseller API. Game top-ups, gift cards, game keys, Telegram Stars and Premium, Steam wallet and gifts, manual services, balance payments, orders and signed webhooks. Sync and async, with retry rules built so an order is never placed twice.
 
 ```bash
 pip install fazercards-python-sdk
@@ -48,6 +48,19 @@ if fc.steam.check_login("steam_login").valid:
     fc.steam.order("steam_login", "19.50", "USD", idempotency_key="ORDER-1044")
 ```
 
+## Game keys, Steam gifts and manual services
+
+```python
+order = fc.gamekeys.order("7_days_to_die_global", "7_days_to_die", idempotency_key="ORDER-1045")
+order.codes
+
+fc.steam_gifts.offers(730).get(54029).prices
+fc.steam_gifts.order("https://s.team/p/abcd-efgh/TOKEN", app_id=730, sub_id=54029, region="CIS")
+
+fc.manual.order("service_id", "offer_id", idempotency_key="ORDER-1046")
+fc.manual.send_message("ord-123", "Hello")
+```
+
 ## Catalog
 
 ```python
@@ -78,7 +91,8 @@ The body is checked against `X-Webhook-Signature` (HMAC SHA256 of the raw body, 
 | Connection refused, nothing sent | Retries, then `NotSentError` |
 | Timeout, cut connection or 5xx on an order | No retry, `OutcomeUnknownError` with the `idempotency_key` |
 | Same failure on a read | Retries with backoff, then `TransportError` |
-| 429 | Waits `Retry-After` and retries, the request was not processed |
+| 429 | Waits `Retry-After` and retries, the request was not processed. A wait longer than `backoff_cap` raises with `retry_after` |
+| Payment invoice, plan purchase or plan change | Never repeated, `OutcomeUnknownError` |
 | `resend_keyed_orders=True` | An order with an Idempotency-Key is resent once with the same key |
 | Telegram purchase | Takes no key on the API side, so it is never resent |
 | Reused key that returns another item | `KeyCollisionError`, never counted as success |
@@ -87,25 +101,31 @@ The body is checked against `X-Webhook-Signature` (HMAC SHA256 of the raw body, 
 | `base_url` over plain http | `ConfigurationError`, except localhost or `allow_insecure_http` |
 | Webhook body over 256 KB | Rejected before hashing |
 
-Every top-up, gift card and Steam order carries an `Idempotency-Key`. Pass your own order number, so a double click or a crash can not buy twice. With several shops on one account set `idempotency_prefix`. Prices are `Decimal` end to end. `fc.rate_limit` keeps the last `X-RateLimit-*` headers.
+Every order except Telegram carries an `Idempotency-Key`. Pass your own order number, so a double click or a crash can not buy twice. With several shops on one account set `idempotency_prefix`. Prices are `Decimal` end to end. `fc.rate_limit` keeps the last `X-RateLimit-*` headers.
 
 ## Endpoints
 
 | Namespace | Methods |
 | --- | --- |
-| `topups` | `categories` `all_categories` `offers` `validation_games` `validate` `order` |
+| `topups` | `categories` `all_categories` `offers` `validation_games` `validation_game` `validate` `order` |
 | `giftcards` | `categories` `all_categories` `cards` `order` |
 | `orders` | `get` `list` `recent` `wait` |
 | `telegram` | `stars_quote` `premium_quote` `buy_stars` `buy_premium` |
 | `steam` | `rates` `check_login` `order` |
-| `account` | `me` `balance` `webhook` `set_webhook` |
+| `steam_gifts` | `games` `offers` `order` |
+| `gamekeys` | `games` `all_games` `offers` `regions` `order` |
+| `manual` | `services` `offers` `order` `chat` `send_message` |
+| `subscription` | `get` `plans` `quote` `activate` `set_auto_renew` `change_plan` |
+| `payments` | `methods` `create` `direct_networks` `create_direct` `get` `verify` |
+| `funpay` | `login` `verify_code` `send_email_code` `me` |
+| `account` | `me` `balance` `transactions` `transaction` `webhook` `set_webhook` `delete_webhook` `test_webhook` `webhook_deliveries` `regenerate_webhook_secret` |
 | client | `balance` `verify_webhook` `request` |
 
 `AsyncFazerCards` has the same methods, awaited.
 
 ## Errors
 
-`FazerCardsError` is the base. API answers raise `APIError` subclasses by status: `BadRequestError` (400), `AuthenticationError` (401, 403), `NotFoundError` (404), `ConflictError` (409), `RateLimitError` (429), `ServerError` (5xx). Each carries `status_code`, `message` and the raw `body`.
+`FazerCardsError` is the base. API answers raise `APIError` subclasses by status: `BadRequestError` (400), `AuthenticationError` (401, 403), `NotFoundError` (404), `ConflictError` (409), `UnprocessableError` (422), `RateLimitError` (429), `ServerError` (5xx). Each carries `status_code`, `message`, the API `code`, `retry_after` and the raw `body`.
 
 ## Config
 

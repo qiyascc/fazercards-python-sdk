@@ -1,6 +1,6 @@
 # API reference
 
-Generated from the code. The code has no docstrings; the guides explain each part and this page lists every public class, method and argument. Import from the top level package: `from fazercards_sdk import FazerCards, OrderStatus, KeyCollisionError`. Resource classes are reached through a client as `fc.topups`, `fc.giftcards`, `fc.orders`, `fc.telegram`, `fc.steam` and `fc.account`.
+Generated from the code. The code has no docstrings; the guides explain each part and this page lists every public class, method and argument. Import from the top level package: `from fazercards_sdk import FazerCards, OrderStatus, KeyCollisionError`. Resource classes are reached through a client as `fc.topups`, `fc.giftcards`, `fc.orders`, `fc.telegram`, `fc.steam`, `fc.account` and so on.
 
 ## Clients
 
@@ -30,7 +30,7 @@ See [Catalog](../guides/catalog.md) and [Top-ups](../guides/topups.md).
 
 ```{eval-rst}
 .. autoclass:: fazercards_sdk.resources.Topups
-   :members: categories, all_categories, offers, validation_games, validate, order
+   :members: categories, all_categories, offers, validation_games, validation_game, validate, order
 ```
 
 ## `fc.giftcards`
@@ -69,13 +69,67 @@ See [Steam](../guides/steam.md).
    :members: rates, check_login, order
 ```
 
+## `fc.steam_gifts`
+
+See [Steam gifts](../guides/steam-gifts.md).
+
+```{eval-rst}
+.. autoclass:: fazercards_sdk.resources.SteamGifts
+   :members: games, offers, order
+```
+
+## `fc.gamekeys`
+
+See [Game keys](../guides/gamekeys.md).
+
+```{eval-rst}
+.. autoclass:: fazercards_sdk.resources.GameKeys
+   :members: games, all_games, offers, regions, order
+```
+
+## `fc.manual`
+
+See [Manual services](../guides/manual-services.md).
+
+```{eval-rst}
+.. autoclass:: fazercards_sdk.resources.ManualServices
+   :members: services, offers, order, chat, send_message
+```
+
+## `fc.subscription`
+
+See [Balance and subscription](../guides/billing.md).
+
+```{eval-rst}
+.. autoclass:: fazercards_sdk.resources.Subscription
+   :members: get, plans, quote, activate, set_auto_renew, change_plan
+```
+
+## `fc.payments`
+
+See [Balance and subscription](../guides/billing.md).
+
+```{eval-rst}
+.. autoclass:: fazercards_sdk.resources.Payments
+   :members: methods, create, direct_networks, create_direct, get, verify
+```
+
+## `fc.funpay`
+
+See [FunPay panel](../guides/funpay.md).
+
+```{eval-rst}
+.. autoclass:: fazercards_sdk.resources.FunPay
+   :members: login, verify_code, send_email_code, me
+```
+
 ## `fc.account`
 
 See [Account](../guides/account.md).
 
 ```{eval-rst}
 .. autoclass:: fazercards_sdk.resources.AccountResource
-   :members: me, balance, webhook, set_webhook
+   :members: me, balance, transactions, transaction, webhook, set_webhook, delete_webhook, test_webhook, webhook_deliveries, regenerate_webhook_secret
 ```
 
 ## Webhooks
@@ -135,6 +189,7 @@ See [Errors](../guides/errors.md).
 .. autoexception:: fazercards_sdk.AuthenticationError
 .. autoexception:: fazercards_sdk.NotFoundError
 .. autoexception:: fazercards_sdk.ConflictError
+.. autoexception:: fazercards_sdk.UnprocessableError
 .. autoexception:: fazercards_sdk.RateLimitError
 .. autoexception:: fazercards_sdk.ServerError
 ```

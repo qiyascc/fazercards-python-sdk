@@ -14,7 +14,6 @@ from .errors import (
     KeyCollisionError,
     NotSentError,
     OutcomeUnknownError,
-    RateLimitError,
     TransportError,
     for_status,
 )
@@ -38,6 +37,8 @@ class Op:
     safe: bool = False
     key: Optional[str] = None
     echo: Mapping[str, Any] = field(default_factory=dict)
+    files: Optional[dict[str, Any]] = None
+    refusal_is_answer: bool = False
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,8 @@ def _echo_mismatch(body: Any, expected: Mapping[str, Any]) -> Optional[str]:
     fields: Mapping[str, Any] = given if isinstance(given, Mapping) else {}
     actual = {
         "category_id": order.get("category_id"),
-        "offer_id": order.get("offer_id") or order.get("card_id"),
+        "game_id": order.get("game_id"),
+        "offer_id": order.get("offer_id") or order.get("card_id") or order.get("key_id") or order.get("product_id"),
         "player_id": fields.get("player_id"),
     }
     for name, value in expected.items():
@@ -121,7 +123,9 @@ class Engine:
 
     def _request_args(self, op: Op) -> dict[str, Any]:
         args: dict[str, Any] = {"headers": self._headers(op)}
-        if op.method != "GET":
+        if op.files:
+            args["files"] = op.files
+        elif op.method != "GET":
             args["json"] = op.body or {}
         return args
 
@@ -163,13 +167,15 @@ class Engine:
         self._remember_limits(response)
         path = self.settings.path(op.endpoint, **op.path_params)
         status = response.status_code
-        can_retry = attempt < self.settings.max_retries
+        retry_after = _number(response.headers.get("retry-after"))
+        in_reach = retry_after is None or retry_after <= self.settings.backoff_cap
+        can_retry = attempt < self.settings.max_retries and in_reach
         if status == 429 and can_retry:
-            hint = _number(response.headers.get("retry-after")) or _number(response.headers.get("x-ratelimit-reset"))
+            hint = retry_after or _number(response.headers.get("x-ratelimit-reset"))
             return Outcome(wait=min(self.settings.backoff_cap, hint) if hint is not None else self._backoff(attempt))
         if status in RETRY_STATUSES and status != 429:
             if op.safe and can_retry:
-                return Outcome(wait=self._backoff(attempt))
+                return Outcome(wait=max(retry_after or 0.0, self._backoff(attempt)))
             if not op.safe:
                 if self._resend(op, attempt):
                     return Outcome(wait=self._backoff(attempt))
@@ -183,15 +189,13 @@ class Engine:
                 return Outcome(error=OutcomeUnknownError(text("error.body", body=snippet), status_code=status,
                                                          path=path, idempotency_key=op.key))
             return Outcome(error=for_status(status)(text("error.body", body=snippet), status_code=status,
-                                                    body=snippet, path=path))
-        refused = isinstance(body, Mapping) and body.get("ok") is False
+                                                    body=snippet, path=path, retry_after=retry_after))
+        refused = isinstance(body, Mapping) and body.get("ok") is False and not op.refusal_is_answer
         if status >= 400 or refused:
             message = (body.get("message") or body.get("error")) if isinstance(body, Mapping) else None
             kind = for_status(status) if status >= 400 else APIError
-            error_args: dict[str, Any] = {"status_code": status, "body": body, "path": path}
-            if kind is RateLimitError:
-                error_args["retry_after"] = _number(response.headers.get("retry-after"))
-            return Outcome(error=kind(str(message or text("error.refused")), **error_args))
+            return Outcome(error=kind(str(message or text("error.refused")), status_code=status, body=body, path=path,
+                                      retry_after=retry_after))
         if op.key and op.echo:
             other = _echo_mismatch(body, op.echo)
             if other is not None:
